@@ -12,7 +12,7 @@
         }
 
         body {
-            font-family: 'Comic Sans MS', cursive, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             display: flex;
@@ -881,7 +881,7 @@
             finalScoreDisplay.textContent = `Pontuação Final: ${score} pontos`;
             
             if (lives <= 0) {
-                 resultMessage.textContent = "😢 Que pena, você perdeu todas as vidas! Continue tentando! �";
+                 resultMessage.textContent = "😢 Que pena, você perdeu todas as vidas! Continue tentando! 💪";
                  resultEmoji.textContent = "💔";
             } else if (percentage >= 80) {
                 resultMessage.textContent = "🌟 Excelente! Você é um verdadeiro explorador do universo! 🌟";
@@ -998,4 +998,3 @@
     </script>
 </body>
 </html>
-�
