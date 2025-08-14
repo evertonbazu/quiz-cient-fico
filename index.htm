@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quiz Científico - 5º Ano</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -12,7 +15,7 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             display: flex;
@@ -688,8 +691,8 @@
         let currentQuestion = 0;
         let score = 0;
         let lives = 5;
-        let answered = false;
         let questionsToPlay = [];
+        let answerHistory = []; // Armazena as respostas do jogador
         
         // --- FUNÇÕES DE CONTROLE DE PÁGINA ---
         function showPage(pageId) {
@@ -746,7 +749,7 @@
             currentQuestion = 0;
             score = 0;
             lives = 5;
-            answered = false;
+            answerHistory = [];
             
             showPage('game-page');
             loadQuestion();
@@ -774,14 +777,30 @@
             question.options.forEach((option, index) => {
                 const optionDiv = document.createElement('div');
                 optionDiv.className = 'option';
-                optionDiv.onclick = () => selectAnswer(optionDiv, index === question.correct);
+                optionDiv.onclick = () => selectAnswer(optionDiv, index, index === question.correct);
                 optionDiv.innerHTML = `<span class="option-letter">${String.fromCharCode(65 + index)})</span> ${option}`;
                 optionsContainer.appendChild(optionDiv);
             });
             
-            document.getElementById('feedback').style.display = 'none';
-            document.getElementById('game-buttons').style.display = 'flex'; // Botão sempre visível
-            answered = false;
+            // Verifica se a pergunta já foi respondida
+            if (answerHistory[currentQuestion] !== undefined) {
+                const previousAnswer = answerHistory[currentQuestion];
+                const options = document.querySelectorAll('.option');
+                const selectedOptionElement = options[previousAnswer.selectedIndex];
+                
+                showFeedback(previousAnswer.isCorrect, question.explanation);
+
+                if (previousAnswer.isCorrect) {
+                    selectedOptionElement.classList.add('correct');
+                } else {
+                    selectedOptionElement.classList.add('wrong');
+                    options[question.correct].classList.add('correct');
+                }
+
+                options.forEach(opt => opt.style.pointerEvents = 'none');
+            } else {
+                 document.getElementById('feedback').style.display = 'none';
+            }
         }
 
         function updateGameHeader() {
@@ -795,38 +814,33 @@
             }
             
             document.getElementById('score-display').textContent = `Pontos: ${score}`;
-            // Atualiza o contador para mostrar apenas o número da pergunta atual
             document.getElementById('question-counter').textContent = `Pergunta ${currentQuestion + 1}`;
         }
 
-        function selectAnswer(element, isCorrect) {
-            if (answered) return;
-            answered = true;
+        function selectAnswer(element, selectedIndex, isCorrect) {
+            // Impede de responder novamente se a pergunta já estiver no histórico
+            if (answerHistory[currentQuestion] !== undefined) return;
+
+            const question = questionsToPlay[currentQuestion];
             
+            // Salva a resposta no histórico
+            answerHistory[currentQuestion] = { selectedIndex, isCorrect };
+
             const options = document.querySelectorAll('.option');
             options.forEach(option => {
                 option.style.pointerEvents = 'none';
             });
             
-            const question = questionsToPlay[currentQuestion];
-            
             if (isCorrect) {
                 element.classList.add('correct');
                 score += 10;
-                showFeedback(true, question.explanation);
             } else {
                 element.classList.add('wrong');
                 lives--;
-                
-                setTimeout(() => {
-                    if (options[question.correct]) {
-                       options[question.correct].classList.add('correct');
-                    }
-                }, 500);
-                
-                showFeedback(false, question.explanation);
+                options[question.correct].classList.add('correct');
             }
             
+            showFeedback(isCorrect, question.explanation);
             updateGameHeader();
         }
 
@@ -884,7 +898,7 @@
                  resultMessage.textContent = "😢 Que pena, você perdeu todas as vidas! Continue tentando! 💪";
                  resultEmoji.textContent = "💔";
             } else if (percentage >= 80) {
-                resultMessage.textContent = "🌟 Excelente! Você é um verdadeiro explorador do universo! 🌟";
+                resultMessage.textContent = "🌟 Excelente! Você é um verdadeiro explorador do universo! �";
                 resultEmoji.textContent = "🚀";
             } else if (percentage >= 60) {
                 resultMessage.textContent = "⭐ Muito bem! Continue estudando as constelações! ⭐";
@@ -998,3 +1012,4 @@
     </script>
 </body>
 </html>
+�
