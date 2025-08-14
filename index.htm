@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Científico - 5º Ano</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .quiz-container {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 700px;
+            width: 95%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .quiz-container {
+                padding: 15px;
+                width: 98%;
+                margin: 5px;
+                border-radius: 15px;
+            }
+        }
+
+        .page {
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        h1 {
+            color: #4a5568;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #2d3748;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+                margin-bottom: 20px;
+            }
+            
+            h2 {
+                font-size: 1.4rem;
+                margin-bottom: 20px;
+                line-height: 1.3;
+            }
+        }
+
+        /* TELA INICIAL */
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #4a5568;
+            font-size: 1.1rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .error-message {
+            color: #e53e3e;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* HEADER DO JOGO */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f7fafc;
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .lives {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .heart {
+            font-size: 1.5rem;
+            color: #e53e3e;
+            animation: heartbeat 1s infinite;
+            transition: all 0.4s ease-in-out; /* Adiciona uma transição suave */
+        }
+
+        .heart.lost {
+            color: #cbd5e0;
+            animation: none;
+            transform: scale(0.8); /* Efeito de encolher */
+            opacity: 0.4; /* Efeito de desvanecer */
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .score {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        .question-counter {
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        /* PERGUNTAS */
+        .question-text {
+            background: #edf2f7;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d3748;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .option {
+            background: #f7fafc;
+            border: 3px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            font-weight: 500;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            text-align: left;
+        }
+
+        .option-letter {
+            background: #667eea;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 50px;
+            font-weight: bold;
+            margin-right: 15px;
+            min-width: 35px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .option:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+            transform: translateY(-2px);
+        }
+
+        .option.correct {
+            background: #c6f6d5;
+            border-color: #38a169;
+            animation: correctPulse 0.8s ease-in-out;
+        }
+
+        .option.wrong {
+            background: #fed7d7;
+            border-color: #e53e3e;
+            animation: wrongShake 0.6s ease-in-out;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+
+        /* FEEDBACK */
+        .feedback {
+            background: #e6fffa;
+            border: 2px solid #38b2ac;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: left;
+            animation: fadeInScale 0.5s ease-out;
+            display: none;
+        }
+
+        .feedback h3 {
+            color: #234e52;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .feedback p {
+            color: #285e61;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* BOTÕES */
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            min-height: 50px;
+            min-width: 120px;
+        }
+
+        .btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #718096;
+        }
+
+        .btn-secondary:hover {
+            background: #4a5568;
+        }
+
+        .btn-success {
+            background: #38a169;
+        }
+
+        .btn-success:hover {
+            background: #2f855a;
+        }
+
+        /* RANKING */
+        .ranking-table {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 1.1rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .ranking-item:hover {
+            background-color: #f7fafc;
+        }
+
+        .ranking-item:last-child {
+            border-bottom: none;
+        }
+
+        .ranking-item.top-3 {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 5px;
+        }
+
+        .ranking-position {
+            font-weight: bold;
+            color: #667eea;
+            min-width: 50px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .ranking-item.top-3 .ranking-position {
+            color: white;
+        }
+
+        .ranking-name {
+            flex: 1;
+            text-align: left;
+            margin-left: 15px;
+        }
+
+        .ranking-score {
+            font-weight: bold;
+            color: #38a169;
+        }
+
+        .ranking-item.top-3 .ranking-score {
+            color: white;
+        }
+
+        .ranking-date {
+            font-size: 0.9rem;
+            color: #718096;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .ranking-item.top-3 .ranking-date {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* RESULTADO FINAL */
+        .final-result {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .player-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .info-card {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .info-card h3 {
+            color: #4a5568;
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+
+        .info-card p {
+            color: #2d3748;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .final-score {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .local-ranking {
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .local-ranking h3 {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .emoji {
+            font-size: 4rem;
+            margin: 20px 0;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* RESPONSIVO */
+        @media (max-width: 768px) {
+            .game-header {
+                padding: 12px 15px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .option {
+                padding: 18px 15px;
+                font-size: 1rem;
+                min-height: 55px;
+            }
+
+            .option-letter {
+                margin-right: 12px;
+                min-width: 30px;
+                padding: 4px 8px;
+                font-size: 0.8rem;
+            }
+
+            .question-text {
+                padding: 20px;
+                font-size: 1.2rem;
+            }
+
+            .btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+                min-width: 110px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <!-- TELA INICIAL -->
+        <div class="page active" id="start-page">
+            <h1>🧪 Quiz Científico</h1>
+            <form id="player-form">
+                <div class="form-group">
+                    <label for="player-name">Nome do Jogador:</label>
+                    <input type="text" id="player-name" placeholder="Digite seu nome completo">
+                    <div class="error-message" id="name-error">Por favor, digite seu nome!</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="player-class">Turma:</label>
+                    <select id="player-class">
+                        <option value="">Selecione sua turma</option>
+                        <option value="5º Ano A">5º Ano A</option>
+                        <option value="5º Ano B">5º Ano B</option>
+                    </select>
+                    <div class="error-message" id="class-error">Por favor, selecione sua turma!</div>
+                </div>
+            </form>
+            
+            <div class="buttons">
+                <button class="btn" onclick="startQuiz()">🚀 Começar Quiz</button>
+                <button class="btn btn-secondary" onclick="showRanking()">🏆 Ver Ranking Global</button>
+            </div>
+        </div>
+
+        <!-- TELA DE RANKING -->
+        <div class="page" id="ranking-page">
+            <h1>🏆 Ranking Global</h1>
+            <p style="color: #718096; margin-bottom: 25px;">Os melhores exploradores do universo científico!</p>
+            <div class="ranking-table" id="ranking-list">
+                <!-- Ranking será carregado dinamicamente -->
+            </div>
+            <div class="buttons">
+                <button class="btn" onclick="backToStart()">⬅️ Voltar ao Início</button>
+            </div>
+        </div>
+
+        <!-- TELA DO JOGO -->
+        <div class="page" id="game-page">
+            <div class="game-header">
+                <div class="lives" id="lives-display"></div>
+                <div class="score" id="score-display">Pontos: 0</div>
+                <div class="question-counter" id="question-counter">Pergunta 1</div>
+            </div>
+
+            <div class="question-text" id="question-text"></div>
+
+            <div class="options" id="options-container"></div>
+
+            <div class="feedback" id="feedback">
+                <h3></h3>
+                <p></p>
+            </div>
+
+            <div class="buttons" id="game-buttons">
+                <button class="btn btn-secondary" id="prev-btn" onclick="previousQuestion()">⬅️ Anterior</button>
+                <button class="btn btn-success" onclick="nextQuestion()">➡️ Próxima</button>
+            </div>
+        </div>
+
+        <!-- TELA DE RESULTADO FINAL -->
+        <div class="page" id="result-page">
+            <div class="final-result">
+                <div class="emoji" id="result-emoji">🏆</div>
+                <h1 id="result-title">Quiz Finalizado!</h1>
+                
+                <!-- Informações do Jogador -->
+                <div class="player-info">
+                    <div class="info-card">
+                        <h3>👤 Jogador</h3>
+                        <p id="final-player-name">Nome do Jogador</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>🏫 Turma</h3>
+                        <p id="final-player-class">5º Ano A</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>📅 Data</h3>
+                        <p id="final-date">01/01/2024</p>
+                    </div>
+                </div>
+                
+                <div class="final-score" id="final-score-display">
+                    Pontuação Final: 0 pontos
+                </div>
+                <h2 id="result-message">Você é um cientista incrível!</h2>
+                
+                <!-- Ranking Local -->
+                <div class="local-ranking">
+                    <h3>🏆 Top 10 - Melhores Pontuações</h3>
+                    <div class="ranking-table" id="local-ranking-list">
+                        <!-- Ranking será carregado aqui -->
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn" onclick="restartQuiz()">🔄 Jogar Novamente</button>
+                    <button class="btn btn-secondary" onclick="showRanking()">🏆 Ver Ranking Global</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- URL DO GOOGLE APPS SCRIPT ---
+        const googleAppScriptUrl = 'https://script.google.com/macros/s/AKfycbxWya5zXL8dezbDt3mh0fielVOFmi17WN57fLiQ4vH09p2jYVGr13BMTIXxIOXshDsc/exec';
+
+        // --- BANCO DE QUESTÕES ---
+        const allQuestions = [
+            // Capítulo 10 – Uma vizinha espacial
+            { question: "Qual é o nome da fase da Lua em que parece ter o seu tamanho reduzido?", options: ["Lua Nova.", "Lua Cheia.", "Lua Crescente.", "Lua Minguante."], correct: 3, explanation: "A fase da Lua Minguante é a fase onde a Lua parece ter o seu tamanho reduzido." },
+            { question: "A lunação dura quase um mês, 29,5 dias mais especificamente, e a Lua passa por quatro fases durante esse tempo. Qual é a fase da Lua em que sua parte visível parece estar ressurgindo no céu?", options: ["Minguante.", "Crescente.", "Cheia.", "Nova."], correct: 1, explanation: "Lua Crescente é a fase em que a Lua volta a ser cada vez mais iluminada, depois de praticamente sumir no céu na fase da Lua Nova." },
+            { question: "As descobertas em relação à Lua foram realizadas de várias maneiras, tanto através de missões com astronautas a bordo quanto com naves sem uma tripulação. Qual era a missão destas naves sem tripulação?", options: ["Colocar amostras de microrganismos para analisar sua sobrevivência.", "Fotografar o astro celeste para mandar as imagens para a Terra.", "Colocar animais no ambiente para analisar sua sobrevivência.", "Plantar sementes para analisar seu desenvolvimento."], correct: 1, explanation: "Mais de 100 naves sem tripulantes humanos já foram enviadas até a Lua, com o objetivo de fotografar o ambiente lunar e enviar essas fotos de volta para a Terra." },
+            { question: "As fases lunares ocorrem porque diferentes partes da superfície da Lua se tornam mais ou menos iluminadas pelo Sol enquanto ela gira. Ao olhar para o céu durante a noite e visualizar uma Lua Nova, qual é a ordem das próximas fases da Lua?", options: ["Lua Crescente, Lua Cheia e Lua Minguante.", "Lua Minguante, Lua Cheia e Lua Crescente.", "Lua Crescente, Lua Minguante e Lua Cheia.", "Lua Cheia, Lua Minguante e Lua Crescente."], correct: 0, explanation: "Após a Lua Nova, o satélite passa pela fase de Lua Crescente, na qual a superfície iluminada aumenta, até finalmente chegar à fase de Lua Cheia. Em seguida, o satélite passa pela fase de Lua Minguante." },
+            { question: "Durante a lunação, a Lua é iluminada de formas diferentes. Qual é a fase da Lua em que ela parece desaparecer do céu?", options: ["Minguante.", "Crescente.", "Cheia.", "Nova."], correct: 3, explanation: "Lua Nova é a fase em que o satélite não está iluminado ou está muito pouco iluminado. Por isso, parece que não está no céu." },
+            { question: "A lunação é o intervalo de tempo em que a Lua passa por todas as fases. Este período de mudanças na Lua dura, aproximadamente, quanto tempo?", options: ["Um ano.", "Um mês.", "Seis meses.", "Uma semana."], correct: 1, explanation: "A lunação dura aproximadamente 29,5 dias, mas geralmente esse número é arredondado para 29 dias, ou seja, aproximadamente um mês." },
+            { question: "Todos os corpos celestes, como o planeta Terra, a Lua e os meteoros se movimentam no espaço. Quando esses corpos celestes caem na Lua, eles formam:", options: ["crateras.", "lagos.", "montes.", "rios."], correct: 0, explanation: "Os corpos celestes que vagam pelo espaço podem atingir o que estiver em sua rota e quando esses pedaços caem na Lua, por exemplo, formam buracos enormes (crateras)." },
+            { question: "Uma lenda japonesa conta que na Lua há um coelho moendo arroz. Essa lenda existe porque é possível associar as manchas escuras da Lua à imagem de um coelho. Estas manchas escuras na superfície lunar acontecem devido à/ao:", options: ["solo produzido pela lava de vulcões.", "queimaduras causadas pela luz solar.", "iluminação de áreas mais claras pela luz do Sol.", "iluminação de áreas mais claras pela luz das constelações."], correct: 0, explanation: "Vulcões antigos derramaram sua lava, o que produziu um solo escuro que é visto como manchas escuras na Lua hoje." },
+            { question: "A Lua apresenta um brilho porque:", options: ["reflete a luz solar.", "emite a própria luz.", "reflete a luz da constelação de Órion.", "reflete a luz da constelação Ursa Maior."], correct: 0, explanation: "A Lua não é uma estrela. A Lua brilha, mas não emite luz – apenas reflete a luz do Sol que chega até ela." },
+            { question: "Qual é o satélite natural da Terra?", options: ["Sol.", "Lua.", "Vênus.", "Júpiter."], correct: 1, explanation: "A Lua é o astro que gira em torno da Terra, por isso é considerada o satélite natural do nosso planeta." },
+            { question: "A família de Pedro consultou um calendário lunar para saber a data em que poderiam observar o astro totalmente iluminado. Qual fase lunar ocorre antes da fase que Pedro e sua família pretendem observar?", options: ["Lua Minguante.", "Lua Crescente.", "Lua Cheia.", "Lua Nova."], correct: 1, explanation: "Pedro e sua família querem observar a Lua Cheia. A fase que antecede a Lua Cheia é a Lua Crescente, quando a superfície visível parcialmente iluminada do astro aumenta." },
+            { question: "A Lua sempre mantém a mesma superfície voltada para a Terra. Isso ocorre porque a(o):", options: ["Terra e a Lua giram juntas ao redor de um ponto imaginário.", "campo magnético da Terra conserva a posição do satélite.", "Lua gira ao redor da Terra e ao redor de si mesma.", "Lua tem um tamanho menor que a Terra."], correct: 2, explanation: "A rotação da Lua faz com que ela gire ao redor de si mesma, além de girar ao redor da Terra. Como esses movimentos acontecem ao mesmo tempo e têm a mesma duração, a superfície da Lua voltada para a Terra nunca muda." },
+            { question: "A Lua é considerada o satélite natural da Terra porque ela é a(o):", options: ["estrela central do nosso Sistema Solar.", "astro que está mais distante da Terra.", "astro que orbita o nosso planeta.", "estrela que orbita a Terra."], correct: 2, explanation: "A Lua é um astro que orbita a Terra, por isso é considerada seu satélite natural." },
+            { question: "É possível observar a Lua com diferentes formatos durante o mesmo mês. Qual é a fase da Lua em que ela aparece clara e bem redonda?", options: ["Cheia.", "Nova.", "Minguante.", "Crescente."], correct: 0, explanation: "A Lua Cheia tem esse nome quando está totalmente iluminada, ou seja, é possível vê-la inteiramente com facilidade devido à claridade." },
+            { question: "A existência de crateras na Lua foi uma das primeiras descobertas sobre o ambiente lunar. Que achados foram descobertos no solo lunar?", options: ["Pó e rochas.", "Pó e plantas.", "Plantas e água.", "Água e animais."], correct: 0, explanation: "No solo lunar também há pó, rochas e fragmentos de rochas, além das crateras." },
+            { question: "Mesmo durante o dia, é possível observar a Lua no céu. A luz que é emitida pela Lua vem do(a):", options: ["Sol.", "Terra.", "planeta Marte.", "planeta Vênus."], correct: 0, explanation: "A Lua não é uma estrela. A Lua brilha, mas não emite luz – apenas reflete a luz do Sol que chega até ela." },
+            { question: "A Lua pode ser vista da Terra em diferentes formas, que correspondem a suas fases. Este fenômeno, também conhecido como lunação, ocorre porque a:", options: ["Lua gira em torno da Terra e é iluminada de forma desigual pelo Sol.", "luz emitida pelos planetas não atinge toda a superfície da Lua.", "Lua diminui e aumenta de tamanho com o passar do tempo.", "a luz dos outros planetas ofusca a Lua."], correct: 0, explanation: "Esse fenômeno acontece porque a Lua gira ao redor de si mesma e da Terra e, enquanto realiza esses movimentos, algumas de suas partes são iluminadas pelo Sol, ficando visíveis." },
+            { question: "Quando observamos o céu e podemos avistar a Lua e o Sol ao mesmo tempo, é possível reparar que o Sol:", options: ["Parece ser menor que a Lua.", "É claramente maior que a Lua.", "É claramente menor que a Lua.", "Parece ter o mesmo tamanho que a Lua."], correct: 3, explanation: "O Sol é muito maior que a Lua, mas também está muito mais longe da Terra. Por isso os dois astros parecem ter tamanhos iguais quando vistos da Terra." },
+            { question: "Por qual motivo há crateras na Lua?", options: ["Desgaste pela luz solar recebida.", "São espaços cavados por seres vivos.", "Queda de pedaços de corpos celestes.", "Deformação causada pela passagem de rios."], correct: 2, explanation: "Pedaços de corpos celestes que vagam pelo espaço podem atingir o que estiver em sua rota. Quando esses pedaços caem na Lua, formam buracos enormes (crateras)." },
+            { question: "Esse tipo de poluição é causado pelo excesso de luz em um local, podendo dificultar a visualização do céu durante a noite. O trecho citado se refere à poluição:", options: ["luminosa.", "marinha.", "terrestre.", "sonora."], correct: 0, explanation: "Poluição luminosa é causada pelo excesso de luz artificial. As luzes das cidades escondem o brilho das estrelas e interferem no modo como a Lua é vista." },
+            { question: "Os diferentes “formatos” que a Lua apresenta são chamados de fases. Qual é a fase da Lua em que sua parte visível parece estar desaparecendo?", options: ["Cheia.", "Crescente.", "Minguante.", "Diminuída."], correct: 2, explanation: "A Lua Minguante tem esse nome porque o astro parecer minguar, ou seja, sua parte iluminada diminui em relação à Lua Cheia." },
+            { question: "As grandes cidades causam impacto na forma como o céu é observado durante a noite. O tipo de poluição que atrapalha o trabalho dos astrônomos é a:", options: ["luminosa.", "da água.", "sonora.", "do ar."], correct: 0, explanation: "As luzes artificiais da cidade interferem na maneira de ver a Lua e outros astros. Por dificultar a observação desses astros, as luzes se tornam um obstáculo para o trabalho dos astrônomos." },
+            { question: "Diversas descobertas foram realizadas sobre o ambiente lunar. O que os cientistas notaram em relação à temperatura da Lua?", options: ["A temperatura do astro é muito baixa.", "Sua temperatura é constantemente alta.", "Que ocorre uma enorme variação na temperatura.", "Que a “temperatura ambiente” é a mesma da Terra."], correct: 2, explanation: "Cientistas notaram que a temperatura da Lua se tornava muito alta quando era iluminada pelo Sol e muito baixa quando não era iluminada pelo mesmo astro." },
+            { question: "Qual é a ordem das fases lunares que se seguem a partir da Lua Cheia até completar uma lunação?", options: ["Lua Nova, Lua Minguante e Lua Crescente.", "Lua Minguante, Lua Crescente e Lua Nova.", "Lua Crescente, Lua Nova e Lua Minguante.", "Lua Minguante, Lua Nova e Lua Crescente."], correct: 3, explanation: "A Lua Minguante é a fase na qual a superfície iluminada diminui, até finalmente chegar à fase de Lua Nova. Em seguida, na fase da Lua Crescente, o satélite passa a ser mais iluminado novamente." },
+            { question: "A missão que levou os primeiros seres humanos à Lua, em 1969, é chamada de:", options: ["Mars Pathfinder.", "Apollo 11.", "Sputinik I.", "Vostok I."], correct: 1, explanation: "Em 1969, os primeiros seres humanos chegaram à superfície da Lua, na missão chamada Apollo 11." },
+            { question: "Os animais apresentam diversos ciclos biológicos. Os filhotes de tartarugas marinhas, por exemplo, se orientam por meio da luz refletida pela(o):", options: ["Lua.", "Terra.", "planeta Marte.", "planeta Saturno."], correct: 0, explanation: "Quando tartarugas marinhas nascem, elas se guiam institivamente por meio da luz da Lua refletida no mar." },
+            { question: "Com mais de 20 visitas à Lua, muitas descobertas já foram feitas sobre as características do ambiente lunar. Quais componentes encontrados na Terra podem ser encontrados também na Lua?", options: ["Animais.", "Minerais.", "Plantas.", "Plástico."], correct: 1, explanation: "Diversos minerais que existem na Terra já foram encontrados na Lua, como ferro, magnésio, cálcio, alumínio, urânio, titânio e potássio." },
+            { question: "O que é uma lunação?", options: ["É o período que a Lua dura em cada fase separadamente.", "É o intervalo de tempo para que a Lua passe por todas as suas fases.", "É o tempo que a Lua leva para dar uma volta completa ao redor da Terra.", "É o intervalo que a Lua demora para dar uma volta completa ao redor de si mesma."], correct: 1, explanation: "A lunação é o intervalo de tempo que a Lua leva para passar por todas as suas quatro fases, e dura aproximadamente 29 dias." },
+            { question: "Por que a Lua parece ter o mesmo tamanho que o Sol quando vistos da Terra?", options: ["Porque o Sol está mais distante da Terra que a Lua.", "Porque a Lua está mais distante da Terra que o Sol.", "Porque os dois astros têm o mesmo tamanho.", "Porque a Lua reflete a luz solar."], correct: 0, explanation: "O Sol é muito maior que a Lua, mas também está muito mais longe da Terra. Ao avistar algo que está muito longe, vemos esse elemento bem pequeno, por isso os dois astros parecem ter tamanhos iguais." },
+            { question: "A Lua é um astro que tem importância para a sobrevivência de alguns animais, como as tartarugas marinhas. Qual é a importância da Lua para filhotes de tartaruga?", options: ["A luz vinda da Lua e refletida no mar é usada pelas tartarugas como forma de orientação.", "As fases lunares indicam a época de nascimento dos filhotes.", "A luz refletida pela Lua acelera o processo de incubação dos ovos.", "As fases da Lua determinam o sexo desses animais."], correct: 0, explanation: "Quando tartarugas marinhas nascem, instintivamente elas vão em direção à luz que veem, que normalmente deveria ser a luz da Lua refletida no mar." },
+            { question: "Qual é o impacto da poluição luminosa para os filhotes de tartarugas marinhas?", options: ["As luzes artificiais iluminam o caminho para o mar.", "As luzes dos postes fazem os ovos demorarem mais para chocar.", "Os filhotes são guiados para a direção errada, e acabam se perdendo.", "As luzes da cidade causam queimaduras nas tartarugas."], correct: 2, explanation: "As luzes artificiais de casas e estabelecimentos próximos às praias podem desorientar os filhotes, que vão para a direção contrária do mar e acabam morrendo." },
+            { question: "As manchas lunares aparecem de forma diferente para quem está nos hemisférios Norte e Sul da Terra, sendo vistas de forma:", options: ["trocada.", "igualada.", "invertida.", "retorcida."], correct: 2, explanation: "Pessoas localizadas nos hemisférios Norte e Sul olham para a Lua de pontos de vista diferentes, por isso, a imagem que uma vê é a versão invertida da imagem que a outra vê." },
+            
+            // Capítulo 9 – Mirando nas estrelas
+            { question: "As constelações eram importantes para a obtenção de alimento pelos povos de civilizações antigas porque elas:", options: ["influenciavam na dieta, de acordo com seu formato.", "permitiam a visualização das plantações durante a noite.", "ajudavam a prever a chegada das épocas de plantio e caça.", "ajudavam a localizar fontes de alimento através da posição de suas estrelas."], correct: 2, explanation: "A partir das constelações, povos antigos conseguiam prever as estações do ano. Dessa forma, sabiam quando seriam as melhores épocas de caça e para o plantio." },
+            { question: "Como é possível utilizar as constelações para se orientar em relação às estações do ano?", options: ["Observando a intensidade com que as estrelas brilham.", "Observando a presença e a posição das constelações no céu.", "Calculando a velocidade com que as estrelas se movem à noite.", "Calculando quanto tempo o Sol permanece no céu durante o dia."], correct: 1, explanation: "A Terra se move ao redor do Sol e, por esse motivo, diferentes constelações se tornam visíveis em diferentes épocas do ano." },
+            { question: "De que forma as constelações eram utilizadas para auxiliar na atividade de caça por povos indígenas brasileiros?", options: ["A intensidade do brilho das estrelas indicava quais animais apareceriam.", "A iluminação das constelações facilitava a visualização dos animais à noite.", "As constelações permitiam a previsão da época de caça de animais específicos.", "O animal representado nas constelações determinava quais animais os povos comeriam."], correct: 2, explanation: "A visualização das constelações serve para marcar as estações do ano e para indicar que tipo de caça encontrar em certo período." },
+            { question: "Qual é a função de um planisfério celeste?", options: ["Observar detalhes na superfície das estrelas.", "Permitir a visualização de pequenos objetos.", "Apresentar o mapeamento de constelações.", "Observar constelações com maior nitidez."], correct: 2, explanation: "O planisfério celeste representa um mapa de como se organizam as constelações vistas de um lugar específico da Terra." },
+            { question: "Uma mãe aponta para o céu e mostra ao filho uma constelação. Seis meses depois, o filho não a encontra mais. Por que isso acontece?", options: ["Constelações morrem e ressurgem anualmente.", "Seu brilho diminuiu por ela estar muito distante da Terra.", "Ela poderia estar sendo ofuscada por outras constelações.", "Ela não está mais visível devido ao movimento de translação da Terra."], correct: 3, explanation: "Como a Terra se move em torno do Sol, as estrelas que podiam ser vistas em uma noite acabam aos poucos não sendo mais vistas. As mesmas constelações só podem ser vistas novamente quando a Terra retorna ao mesmo lugar." },
+            { question: "Como é possível utilizar as constelações para se orientar em relação às horas da noite?", options: ["Verificando a quantidade de estrelas no céu.", "Observando a intensidade da luz das constelações.", "Examinando a velocidade de movimento das estrelas.", "Observando o posicionamento das constelações no céu."], correct: 3, explanation: "A rotação da Terra causa mudança de posição das estrelas ao longo da noite, da mesma forma como ocorre com o Sol e a Lua." },
+            { question: "O movimento que o planeta Terra dá em torno dele mesmo é chamado de:", options: ["giro.", "rotação.", "translação.", "translocação."], correct: 1, explanation: "O movimento de rotação é aquele em que a Terra dá um giro em torno do próprio eixo." },
+            { question: "Os indígenas, como os tupinambás, criaram constelações baseadas em sua cultura. Que povo criou as constelações da Ema e do Homem Velho?", options: ["Egípcios.", "Gregos.", "Romanos.", "Tupis-guaranis."], correct: 3, explanation: "Os tupis-guaranis sulistas criaram as constelações da Ema, do Homem Velho, do Cervo, da Anta do Norte e do Colibri para se orientar." },
+            { question: "Se uma pessoa no Brasil e outra no Japão fizerem um planisfério celeste ao mesmo tempo, eles serão iguais?", options: ["Não, pois serão feitos por pessoas diferentes.", "Não, pois serão realizados em locais diferentes.", "Sim, pois os dois serão realizados no planeta Terra.", "Sim, pois os dois possuirão o mesmo ponto de referência."], correct: 1, explanation: "Cada ponto do planeta Terra apresenta uma vista única da esfera celeste. Por esse motivo, os planisférios feitos por essas duas pessoas seriam diferentes." },
+            { question: "Como uma civilização cria constelações?", options: ["Identificando as estrelas semelhantes para organizá-las em grupos.", "Contando estrelas que possuem a mesma intensidade de brilho.", "Fazendo figuras com estrelas e linhas imaginárias.", "Nomeando as estrelas individualmente."], correct: 2, explanation: "As civilizações criam constelações baseadas em detalhes do cotidiano de seus respectivos povos. Isso é feito ao formar desenhos com estrelas e linhas imaginárias entre elas." },
+            { question: "Por que as constelações só podem ser vistas no céu em determinados períodos do ano?", options: ["O movimento da Terra muda a vista que se tem da abóbada celeste.", "As estrelas se movem separadamente com o passar das horas.", "As constelações se deslocam em conjunto durante a noite.", "A rotação da Lua muda a abóbada celeste da Terra."], correct: 0, explanation: "Quando a Terra se move ao redor do Sol (translação), a vista que se tem da esfera celeste muda, por isso as constelações que podem ser visualizadas também mudam." },
+            { question: "Qual é a utilidade de um telescópio?", options: ["Observar astros com mais nitidez.", "Enviar sinais para foguetes espaciais.", "Apresentar o mapeamento de estrelas.", "Permitir a visualização de estruturas microscópicas."], correct: 0, explanation: "O telescópio permite o aumento de imagens por meio de suas lentes, possibilitando que se veja astros e estrelas de forma mais nítida." },
+            { question: "O Sol interfere na observação das constelações porque:", options: ["pode ficar em uma posição entre a Terra e as constelações.", "altera a localização das constelações durante o ano.", "diminui o brilho das constelações durante a noite", "troca as constelações da esfera celeste."], correct: 0, explanation: "Além de poder ficar entre o planeta Terra e certas constelações, a luminosidade produzida pelo Sol acaba ofuscando o brilho das estrelas." },
+            { question: "Qual é o critério visual utilizado para criar e classificar as constelações que conseguimos observar?", options: ["A proximidade aparente entre as estrelas.", "A intensidade do brilho das estrelas.", "A temperatura das estrelas.", "O tamanho das estrelas."], correct: 0, explanation: "As constelações devem ser formadas por estrelas que possuem localizações aparentemente próximas, assim, é possível traçar linhas imaginárias com maior facilidade entre as estrelas." },
+            { question: "O movimento que o planeta Terra tem em torno do Sol é chamado de:", options: ["rotação.", "transição.", "translação.", "translocação."], correct: 2, explanation: "O movimento de translação é aquele em que a Terra dá um giro em torno do Sol." },
+            { question: "A visualização de estrelas é difícil nas cidades porque:", options: ["as luzes das cidades acabam ofuscando as luzes das estrelas.", "poucas estrelas estão presentes no céu das cidades.", "a luz das estrelas não chega até as cidades.", "as estrelas não estão sempre brilhando."], correct: 0, explanation: "Nas cidades, a presença de luzes à noite é muito constante, o que acaba ofuscando o brilho das estrelas." },
+            { question: "Os tupis-guaranis usam constelações como a da Ema, a do Homem Velho e a do Cervo para indicar:", options: ["as horas do dia.", "os pontos cardeais.", "as estações do ano.", "desastres iminentes."], correct: 2, explanation: "Essas constelações podem ser vistas no céu apenas em épocas específicas do ano. Dessa forma, elas podem ser utilizadas para identificar a passagem das estações do ano." },
+            { question: "As constelações eram importantes para as civilizações antigas porque eram usadas para:", options: ["prever desastres naturais.", "orientar atividades ao longo do ano.", "esquentar suas habitações durante estações frias.", "iluminar suas habitações durante o dia."], correct: 1, explanation: "Ao saber quando as estações chegariam, povos antigos podiam fazer os preparativos para ter os melhores resultados de suas atividades como plantar, caçar e pescar." },
+            { question: "O que é uma constelação?", options: ["É uma estrela que brilha muito forte.", "É um conjunto que reúne todos as estrelas do Universo.", "É um conjunto que reúne todas as estrelas da Via Láctea.", "É uma parte do céu onde é possível encontrar estrelas e outros astros."], correct: 3, explanation: "As constelações são regiões do céu onde podemos encontrar muitas estrelas e outros astros, agrupadas em formatos que lembram figuras." },
+            { question: "A constelação de Órion recebe esse nome porque seu formato é uma representação de:", options: ["um animal caçado por tribos indígenas.", "uma planta utilizada pelos indígenas brasileiros.", "uma ave conhecida por tupis-guaranis.", "um caçador da mitologia grega."], correct: 3, explanation: "Os gregos criaram a constelação de Órion, que faz referência ao caçador de mesmo nome, da mitologia grega." },
+            { question: "Qual é a importância das estrelas para as civilizações indígenas?", options: ["As constelações são usadas como guia para suas atividades.", "A luz das estrelas é usada como iluminação durante o dia.", "As constelações são usadas para marcar as horas.", "As estrelas são usadas como fonte de calor."], correct: 0, explanation: "Povos indígenas observavam constelações para se orientar em suas atividades durante os diferentes períodos do ano, como plantar ou caçar." },
+            { question: "Em que são baseadas as constelações criadas por povos indígenas brasileiros?", options: ["Na cultura adquirida dos portugueses.", "Na flora e na fauna locais.", "No tipo de solo da região.", "Em planisférios celestes."], correct: 1, explanation: "Os povos indígenas criaram constelações baseadas no que conheciam, como a fauna e a flora local." },
+            { question: "A mudança nas constelações visíveis ao longo do ano ocorre porque:", options: ["o Sol realiza um movimento em torno do próprio eixo.", "a Terra realiza movimento de translação.", "a Lua realiza movimento de translação.", "a Terra gira em torno dela mesma."], correct: 1, explanation: "Quando a Terra se move ao redor do Sol (translação), a vista que se tem da esfera celeste muda, e as constelações que podem ser visualizadas também mudam." },
+            { question: "Uma das formas que os povos antigos possuíam de prever quais animais poderiam caçar em determinados períodos do ano era através da:", options: ["observação de constelações.", "criação de imagens de satélite.", "intensidade do brilho das estrelas.", "velocidade de rotação das estrelas."], correct: 0, explanation: "A visualização das constelações serve para marcar as estações do ano e para indicar que tipo de caça encontrar em certo período." },
+            { question: "As civilizações baseiam suas constelações em:", options: ["estudos que realizam sobre o tamanho das estrelas.", "conhecimentos sobre a natureza das estrelas.", "aspectos específicos do próprio povo.", "características do solo onde vivem."], correct: 2, explanation: "As constelações são criadas baseadas em particularidades dos povos que as criam, como a fauna e flora que conhecem, além da cultura e das crenças que possuem." },
+            { question: "Uma das formas que povos de civilizações antigas utilizavam para orientar o plantio de seus alimentos era:", options: ["observando a intensidade do brilho das estrelas.", "entendendo a indicação das constelações de onde fazer o plantio.", "reconhecendo a profecia das constelações com forma de vegetais.", "identificando constelações específicas que indicavam a época do ano."], correct: 3, explanation: "A partir das constelações, povos antigos conseguiam prever as estações do ano. Dessa forma, podiam prever quando seriam as épocas de chuva, seca e plantio." },
+            { question: "O movimento da Terra altera a parte visível da esfera celeste. Qual movimento é esse?", options: ["O movimento das placas tectônicas.", "O movimento de rotação da Lua.", "O movimento das marés.", "O movimento de translação da Terra."], correct: 3, explanation: "O movimento de translação da Terra faz com que o planeta se mova, mudando completamente sua esfera celeste visível." },
+            { question: "Algumas estrelas, às vezes, não podem ser vistas no céu porque:", options: ["elas podem se mover e ficar fora de vista.", "elas podem ficar na frente umas das outras.", "a Terra realiza movimentos de rotação e translação.", "a luz das estrelas pode ser mais forte ou mais fraca."], correct: 2, explanation: "A posição relativa das estrelas no céu noturno está relacionada aos movimentos de translação e rotação da Terra." },
+        ];
+
+        // --- VARIÁVEIS DO JOGO ---
+        let playerName = '';
+        let playerClass = '';
+        let currentQuestion = 0;
+        let score = 0;
+        let lives = 5;
+        let answered = false;
+        let questionsToPlay = [];
+        
+        // --- FUNÇÕES DE CONTROLE DE PÁGINA ---
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // --- LÓGICA DO JOGO ---
+
+        /**
+         * Embaralha um array usando o algoritmo Fisher-Yates.
+         * @param {Array} array O array a ser embaralhado.
+         */
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function startQuiz() {
+            const name = document.getElementById('player-name').value.trim();
+            const playerClassValue = document.getElementById('player-class').value;
+            
+            // Validação dos campos
+            let hasError = false;
+            if (!name) {
+                document.getElementById('name-error').style.display = 'block';
+                hasError = true;
+            } else {
+                document.getElementById('name-error').style.display = 'none';
+            }
+            
+            if (!playerClassValue) {
+                document.getElementById('class-error').style.display = 'block';
+                hasError = true;
+            } else {
+                document.getElementById('class-error').style.display = 'none';
+            }
+            
+            if (hasError) return;
+            
+            // Armazena informações do jogador
+            playerName = name;
+            playerClass = playerClassValue;
+
+            // Prepara as perguntas para a partida
+            questionsToPlay = shuffle([...allQuestions]);
+            
+            // Reseta o estado do jogo
+            currentQuestion = 0;
+            score = 0;
+            lives = 5;
+            answered = false;
+            
+            showPage('game-page');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // O jogo termina se as vidas acabarem ou se todas as perguntas do banco forem usadas
+            if (lives <= 0 || currentQuestion >= questionsToPlay.length) {
+                endGame();
+                return;
+            }
+            
+            // Controla a visibilidade do botão "Anterior"
+            document.getElementById('prev-btn').style.visibility = currentQuestion > 0 ? 'visible' : 'hidden';
+            
+            const question = questionsToPlay[currentQuestion];
+            
+            updateGameHeader();
+            
+            document.getElementById('question-text').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.onclick = () => selectAnswer(optionDiv, index === question.correct);
+                optionDiv.innerHTML = `<span class="option-letter">${String.fromCharCode(65 + index)})</span> ${option}`;
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('game-buttons').style.display = 'flex'; // Botão sempre visível
+            answered = false;
+        }
+
+        function updateGameHeader() {
+            const livesDisplay = document.getElementById('lives-display');
+            livesDisplay.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const heart = document.createElement('span');
+                heart.textContent = '❤️';
+                heart.className = i < lives ? 'heart' : 'heart lost';
+                livesDisplay.appendChild(heart);
+            }
+            
+            document.getElementById('score-display').textContent = `Pontos: ${score}`;
+            // Atualiza o contador para mostrar apenas o número da pergunta atual
+            document.getElementById('question-counter').textContent = `Pergunta ${currentQuestion + 1}`;
+        }
+
+        function selectAnswer(element, isCorrect) {
+            if (answered) return;
+            answered = true;
+            
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            const question = questionsToPlay[currentQuestion];
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+                score += 10;
+                showFeedback(true, question.explanation);
+            } else {
+                element.classList.add('wrong');
+                lives--;
+                
+                setTimeout(() => {
+                    if (options[question.correct]) {
+                       options[question.correct].classList.add('correct');
+                    }
+                }, 500);
+                
+                showFeedback(false, question.explanation);
+            }
+            
+            updateGameHeader();
+        }
+
+        function showFeedback(isCorrect, explanation) {
+            const feedback = document.getElementById('feedback');
+            const title = feedback.querySelector('h3');
+            const text = feedback.querySelector('p');
+            
+            if (isCorrect) {
+                title.innerHTML = '🎉 Correto!';
+                title.style.color = '#22543d';
+                feedback.style.background = '#c6f6d5';
+                feedback.style.borderColor = '#38a169';
+            } else {
+                title.innerHTML = '😅 Ops! Não foi dessa vez...';
+                title.style.color = '#742a2a';
+                feedback.style.background = '#fed7d7';
+                feedback.style.borderColor = '#e53e3e';
+            }
+            
+            text.textContent = explanation;
+            feedback.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            loadQuestion();
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function endGame() {
+            showPage('result-page');
+            saveScore();
+            
+            const questionsAttempted = currentQuestion > 0 ? currentQuestion : 1;
+            const percentage = Math.round((score / (questionsAttempted * 10)) * 100);
+
+            document.getElementById('final-player-name').textContent = playerName;
+            document.getElementById('final-player-class').textContent = playerClass;
+            document.getElementById('final-date').textContent = new Date().toLocaleString('pt-BR');
+            
+            const finalScoreDisplay = document.getElementById('final-score-display');
+            const resultMessage = document.getElementById('result-message');
+            const resultEmoji = document.getElementById('result-emoji');
+            
+            finalScoreDisplay.textContent = `Pontuação Final: ${score} pontos`;
+            
+            if (lives <= 0) {
+                 resultMessage.textContent = "😢 Que pena, você perdeu todas as vidas! Continue tentando! �";
+                 resultEmoji.textContent = "💔";
+            } else if (percentage >= 80) {
+                resultMessage.textContent = "🌟 Excelente! Você é um verdadeiro explorador do universo! 🌟";
+                resultEmoji.textContent = "🚀";
+            } else if (percentage >= 60) {
+                resultMessage.textContent = "⭐ Muito bem! Continue estudando as constelações! ⭐";
+                resultEmoji.textContent = "🌟";
+            } else if (percentage >= 40) {
+                resultMessage.textContent = "👍 Bom trabalho! Pratique mais para melhorar! 👍";
+                resultEmoji.textContent = "🔬";
+            } else {
+                resultMessage.textContent = "💪 Continue tentando! O universo tem muito a ensinar! 💪";
+                resultEmoji.textContent = "🌌";
+            }
+            
+            displayLocalRanking();
+        }
+
+        async function saveScore() {
+            if (googleAppScriptUrl === 'COLE_SUA_URL_AQUI') {
+                console.warn("URL do Google Apps Script não configurada. A pontuação não será salva online.");
+                return;
+            }
+
+            const data = {
+                name: playerName,
+                class: playerClass,
+                score: score,
+            };
+
+            try {
+                 await fetch(googleAppScriptUrl, {
+                    method: 'POST',
+                    mode: 'no-cors', 
+                    cache: 'no-cache',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    redirect: 'follow',
+                    body: JSON.stringify(data)
+                });
+                console.log("Pontuação enviada com sucesso!");
+            } catch (error) {
+                console.error("Erro ao salvar a pontuação:", error);
+            }
+        }
+
+        async function displayRanking(containerId) {
+            const rankingList = document.getElementById(containerId);
+            rankingList.innerHTML = `<div style="text-align: center; padding: 20px; color: #718096;">Carregando ranking...</div>`;
+
+            if (googleAppScriptUrl === 'COLE_SUA_URL_AQUI') {
+                rankingList.innerHTML = `<div style="text-align: center; padding: 20px; color: #e53e3e;">Ranking online não configurado.</div>`;
+                return;
+            }
+
+            try {
+                const response = await fetch(googleAppScriptUrl);
+                const result = await response.json();
+
+                if (result.success) {
+                    const rankings = result.data;
+                    rankingList.innerHTML = ''; // Limpa a lista
+
+                    if (rankings.length === 0) {
+                        rankingList.innerHTML = `<div style="text-align: center; padding: 20px; color: #718096;">Nenhuma pontuação registrada ainda!</div>`;
+                    } else {
+                        // Pega apenas os 10 primeiros para o ranking local
+                        const topRankings = containerId === 'local-ranking-list' ? rankings.slice(0, 10) : rankings;
+
+                        topRankings.forEach((player, index) => {
+                            const item = document.createElement('div');
+                            item.className = index < 3 ? 'ranking-item top-3' : 'ranking-item';
+                            
+                            const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '';
+                            
+                            item.innerHTML = `
+                                <span class="ranking-position">${medal} ${index + 1}º</span>
+                                <span class="ranking-name">${player.name} (${player.class})</span>
+                                <span class="ranking-score">${player.score} pts</span>
+                                <span class="ranking-date">${player.date}</span>
+                            `;
+                            rankingList.appendChild(item);
+                        });
+                    }
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                console.error("Não foi possível exibir o ranking:", error);
+                rankingList.innerHTML = '<div style="text-align: center; padding: 20px; color: #e53e3e;">Erro ao carregar o ranking.</div>';
+            }
+        }
+
+        function displayLocalRanking() {
+            displayRanking('local-ranking-list');
+        }
+
+        function showRanking() {
+            showPage('ranking-page');
+            displayRanking('ranking-list');
+        }
+
+        function backToStart() {
+            showPage('start-page');
+        }
+
+        function restartQuiz() {
+            document.getElementById('player-form').reset();
+            document.getElementById('name-error').style.display = 'none';
+            document.getElementById('class-error').style.display = 'none';
+            showPage('start-page');
+        }
+    </script>
+</body>
+</html>
+�
